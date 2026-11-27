@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="RPS Arena is a best-of-five Rock Paper Scissors duel with a random or pattern-reading rival.">
+  <title>RPS Arena — Best-of-Five Duel</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101827; --panel: #182438; --panel-soft: #202f46; --line: #34445e;
+      --text: #f4f7fb; --muted: #aab8cc; --accent: #7ce0c3; --gold: #ffd477;
+      --red: #ff8e9b; --radius: 20px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { min-height: 100vh; margin: 0; padding: 28px 16px 40px; color: var(--text); background: radial-gradient(circle at 50% -15%, #294565 0, transparent 42%), var(--bg); }
+    button, select { font: inherit; }
+    button:focus-visible, select:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+    .shell { width: min(760px, 100%); margin: 0 auto; }
+    .topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+    .eyebrow { color: var(--accent); font-size: .76rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    .round-pill { border: 1px solid var(--line); border-radius: 999px; padding: 7px 12px; color: var(--muted); font-size: .82rem; }
+    h1 { margin: 0; font-size: clamp(2.2rem, 8vw, 4rem); line-height: 1; letter-spacing: -.055em; }
+    .intro { margin: 12px 0 24px; color: var(--muted); line-height: 1.6; max-width: 58ch; }
+    .panel { background: rgba(24, 36, 56, .94); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 18px 55px rgba(0,0,0,.2); }
+    .scoreboard { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 20px; }
+    .score-side { text-align: center; min-width: 0; }
+    .score-label { color: var(--muted); font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .score { display: block; margin-top: 4px; font-size: clamp(2.7rem, 10vw, 4rem); line-height: 1; font-weight: 850; font-variant-numeric: tabular-nums; }
+    .score.player { color: var(--accent); } .score.cpu { color: var(--red); }
+    .versus { color: #74859d; font-weight: 900; letter-spacing: .08em; }
+    .progress { display: flex; justify-content: center; gap: 7px; padding: 0 20px 18px; }
+    .point { width: 12px; height: 12px; border-radius: 50%; border: 1px solid #667790; background: transparent; }
+    .point.player { background: var(--accent); border-color: var(--accent); } .point.cpu { background: var(--red); border-color: var(--red); }
+    .setup { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; padding: 16px 18px; margin-top: 16px; }
+    .field { flex: 1 1 220px; }
+    label { display: block; margin-bottom: 7px; color: var(--muted); font-size: .8rem; font-weight: 700; }
+    select { width: 100%; min-height: 46px; padding: 0 13px; color: var(--text); background: var(--panel-soft); border: 1px solid var(--line); border-radius: 12px; }
+    .primary { min-height: 46px; padding: 0 18px; border-radius: 12px; border: 1px solid transparent; cursor: pointer; font-weight: 800; color: #08251e; background: var(--accent); transition: transform .15s ease, background .15s ease; }
+    .primary:hover { background: #a1f0d9; transform: translateY(-1px); }
+    .status { min-height: 58px; display: grid; place-items: center; padding: 16px 18px; margin-top: 16px; text-align: center; line-height: 1.5; }
+    .status strong { color: var(--accent); }
+    .arena { padding: 20px; margin-top: 16px; }
+    .section-heading { margin: 0 0 14px; color: var(--muted); font-size: .82rem; font-weight: 800; letter-spacing: .1em; text-align: center; text-transform: uppercase; }
+    .moves { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .move-btn { min-width: 0; min-height: 128px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--text); background: var(--panel-soft); border: 1px solid var(--line); border-radius: 16px; cursor: pointer; transition: transform .15s ease, border-color .15s ease, background .15s ease; }
+    .move-btn:hover:not(:disabled) { transform: translateY(-3px); border-color: var(--accent); background: #263b53; }
+    .move-btn:disabled { opacity: .42; cursor: not-allowed; }
+    .move-icon { font-size: 2.55rem; line-height: 1; } .move-name { font-weight: 800; } .shortcut { color: var(--muted); font-size: .72rem; }
+    .round-result { min-height: 76px; display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; padding: 14px; border-radius: 14px; background: rgba(10, 18, 31, .42); text-align: center; color: var(--muted); }
+    .round-result .versus-moves { color: var(--text); font-weight: 800; }
+    .round-result .win { color: var(--accent); font-weight: 850; } .round-result .loss { color: var(--red); font-weight: 850; } .round-result .tie { color: var(--gold); font-weight: 850; }
+    .lower { display: grid; grid-template-columns: 1.2fr .8fr; gap: 16px; margin-top: 16px; }
+    .history, .record { padding: 18px; } .history h2, .record h2 { margin: 0 0 12px; font-size: .9rem; }
+    .history-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .history-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(10,18,31,.35); color: var(--muted); font-size: .82rem; }
+    .history-list .outcome { font-weight: 800; } .history-list .outcome.win { color: var(--accent); } .history-list .outcome.loss { color: var(--red); } .history-list .outcome.tie { color: var(--gold); }
+    .empty { color: var(--muted); font-size: .84rem; line-height: 1.5; }
+    .record-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .record-cell { padding: 10px; border-radius: 11px; background: rgba(10,18,31,.35); text-align: center; }
+    .record-number { display: block; font-size: 1.45rem; font-weight: 850; font-variant-numeric: tabular-nums; }
+    .record-caption { color: var(--muted); font-size: .72rem; }
+    .hint { margin: 18px 0 0; color: var(--muted); font-size: .8rem; line-height: 1.55; text-align: center; }
+    .hint kbd { padding: 2px 6px; border: 1px solid var(--line); border-radius: 5px; color: var(--text); background: var(--panel); font: inherit; }
+    @media (max-width: 560px) {
+      body { padding: 20px 12px 30px; } .scoreboard { padding: 16px 12px; }
+      .setup { align-items: stretch; } .setup .primary { width: 100%; }
+      .arena { padding: 14px; } .move-btn { min-height: 108px; } .lower { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="topline"><span class="eyebrow">Arcade · Strategy duel</span><span class="round-pill">First to 3 points</span></div>
+    <h1>RPS Arena</h1>
+    <p class="intro">A best-of-five Rock Paper Scissors duel. Read your rival, vary your throws, and claim the arena.</p>
+    <section class="panel" aria-label="Match scoreboard">
+      <div class="scoreboard">
+        <div class="score-side"><span class="score-label">You</span><strong class="score player" id="playerScore">0</strong></div>
+        <span class="versus">VS</span>
+        <div class="score-side"><span class="score-label">Rival</span><strong class="score cpu" id="cpuScore">0</strong></div>
+      </div>
+      <div class="progress" id="progress" aria-label="Points needed to win">
+        <span class="point"></span><span class="point"></span><span class="point"></span><span class="point"></span><span class="point"></span>
+      </div>
+    </section>
+    <section class="panel setup" aria-label="Match settings">
+      <div class="field">
+        <label for="rivalMode">Choose your rival</label>
+        <select id="rivalMode">
+          <option value="random">Casual — random throws</option>
+          <option value="reader">Pattern Reader — studies your habits</option>
+        </select>
+      </div>
+      <button class="primary" id="startButton" type="button">Start match</button>
+    </section>
+    <section class="panel status" aria-live="polite" aria-atomic="true" id="status">Choose a rival and press <strong>Start match</strong> to begin.</section>
+    <section class="panel arena" aria-label="Choose your throw">
+      <h2 class="section-heading">Choose your throw</h2>
+      <div class="moves">
+        <button class="move-btn" type="button" data-move="rock" disabled aria-label="Choose Rock (R)"><span class="move-icon" aria-hidden="true">✊</span><span class="move-name">Rock</span><span class="shortcut">Key R</span></button>
+        <button class="move-btn" type="button" data-move="paper" disabled aria-label="Choose Paper (P)"><span class="move-icon" aria-hidden="true">✋</span><span class="move-name">Paper</span><span class="shortcut">Key P</span></button>
+        <button class="move-btn" type="button" data-move="scissors" disabled aria-label="Choose Scissors (S)"><span class="move-icon" aria-hidden="true">✌️</span><span class="move-name">Scissors</span><span class="shortcut">Key S</span></button>
+      </div>
+      <div class="round-result" id="roundResult" aria-live="polite">Your throws will appear here.</div>
+    </section>
+    <div class="lower">
+      <section class="panel history"><h2>Round history</h2><ol class="history-list" id="historyList"><li class="empty">No rounds played yet.</li></ol></section>
+      <section class="panel record">
+        <h2>Career record</h2>
+        <div class="record-grid">
+          <div class="record-cell"><strong class="record-number" id="wins">0</strong><span class="record-caption">Wins</span></div>
+          <div class="record-cell"><strong class="record-number" id="losses">0</strong><span class="record-caption">Losses</span></div>
+        </div>
+      </section>
+    </div>
+    <p class="hint">Keyboard shortcuts: <kbd>R</kbd> Rock · <kbd>P</kbd> Paper · <kbd>S</kbd> Scissors. Pattern Reader begins studying after two of your throws. Career record stays on this device.</p>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
