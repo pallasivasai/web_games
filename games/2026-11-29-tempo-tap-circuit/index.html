@@ -41,7 +41,7 @@ h1{margin:10px 0 8px;font-size:clamp(2rem,6vw,3.4rem);line-height:1.02;letter-sp
 <div class="stats" aria-label="Game statistics">
 <div class="stat"><strong id="score">0</strong><span>Score</span></div><div class="stat"><strong id="time">30</strong><span>Seconds</span></div><div class="stat"><strong id="streak">0</strong><span>Rhythm streak</span></div><div class="stat"><strong id="best">0</strong><span>Personal best</span></div>
 </div>
-<div class="timer-wrap"><div class="timer-label"><span>Time remaining</span><span id="rhythm">0%</span></div><div class="track" role="progressbar" aria-label="Time remaining" aria-valuemin="0" aria-valuemax="30" aria-valuenow="30"><div class="progress" id="timeProgress"></div></div></div>
+<div class="timer-wrap"><div class="timer-label"><span>Time remaining</span><span id="rhythm">0%</span></div><div class="track"><div class="progress" id="timeProgress" role="progressbar" aria-label="Time remaining" aria-valuemin="0" aria-valuemax="30" aria-valuenow="30"></div></div></div>
 <div class="tap-zone"><button class="tap-button" id="tapButton" type="button" disabled aria-label="Tap the circuit to score points">Tap!</button></div>
 <div class="actions"><button class="action" id="startButton" type="button">Start challenge</button><button class="action secondary" id="restartButton" type="button" hidden>Restart round</button></div>
 <p class="status" id="status" role="status" aria-live="polite" aria-atomic="true">Press Start challenge when you're ready. Your best score stays on this device.</p>
